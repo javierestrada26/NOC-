@@ -1,3 +1,28 @@
+# Dependencias y build
 node_modules/
 dist/
 
+# Logs de la aplicación
+logs/
+*.log
+npm-debug.log*
+
+# Variables de entorno (secretos)
+.env
+.env.local
+.env.*.local
+
+# Datos locales de Docker
+mongo-db/
+postgres-db/
+
+# Cliente generado por Prisma
+src/generated/
+
+# Cobertura y caché
+coverage/
+.cache/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

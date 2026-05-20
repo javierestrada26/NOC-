@@ -1,15 +1,19 @@
+import { LogEntity, LogSeverityLevel } from "../../entities/log.entity";
+import { LogRepository } from "../../repository/log.repository";
+
 
 
 interface CheckServicesUseCase {
     execute(url:string): Promise<boolean>;
 }
 
-type SuccessCallback = () => void;
-type ErrorCallback = (error: Error) => void;
+type SuccessCallback = (() => void | undefined);
+type ErrorCallback = ( (error: string) => void | undefined);
 
 export class CheckServices implements CheckServicesUseCase {
 
     constructor(
+        private readonly logRepository: LogRepository,
         private readonly successCallback: SuccessCallback,
         private readonly errorCallback: ErrorCallback
 
@@ -23,15 +27,26 @@ export class CheckServices implements CheckServicesUseCase {
             if (!req.ok) {
                 throw new Error(`Failed to fetch ${url}`);
             }
+            const log = new LogEntity({
 
-            this.successCallback();
-            console.log(`Servicio ${url} está funcionando.`);
+                message: `Service ${url} working`,
+                level: LogSeverityLevel.low,
+                origin: 'check-services.ts',
+                });
+            this.logRepository.saveLog(log);
+            this.successCallback &&this.successCallback();
 
             return true;
             
         } catch (error) {
-            console.error(`Error checking service at ${url}:`, error);
-            this.errorCallback(new Error(`Failed to check service at ${url}`));
+            const errorMessage = `${url} is not ok. ${error}`
+            const log = new LogEntity({
+                message: errorMessage,
+                level: LogSeverityLevel.high,
+                origin: 'check-services.ts'
+            });
+            this.logRepository.saveLog(log);
+            this.errorCallback && this.errorCallback(errorMessage);
             return false;
         }
 
